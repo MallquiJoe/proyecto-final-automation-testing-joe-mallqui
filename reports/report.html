@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 02-Dec-2025 at 19:54:24 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">5 tests took 00:00:19.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" />
+            <span class="failed">2 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">3 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled/>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled/>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.13.3&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.19045-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;7.4.3&#34;, &#34;pluggy&#34;: &#34;1.5.0&#34;}, &#34;Plugins&#34;: {&#34;Faker&#34;: &#34;18.9.0&#34;, &#34;base-url&#34;: &#34;2.1.0&#34;, &#34;django&#34;: &#34;4.11.1&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;playwright&#34;: &#34;0.7.0&#34;}, &#34;Base URL&#34;: &#34;&#34;}, &#34;tests&#34;: {&#34;tests/test_api_reqres.py::test_get_users&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Failed&#34;, &#34;testId&#34;: &#34;tests/test_api_reqres.py::test_get_users&#34;, &#34;duration&#34;: &#34;704 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Failed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_api_reqres.py::test_get_users&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;704 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;def test_get_users():\n        r = requests.get(f&amp;quot;{BASE}/users?page=2&amp;quot;, headers=HEADERS)\n        print(&amp;quot;GET response:&amp;quot;, r.text)\n&amp;gt;       assert r.status_code == 200\nE       assert 403 == 200\nE        +  where 403 = &amp;lt;Response [403]&amp;gt;.status_code\n\ntests\\test_api_reqres.py:13: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\nGET response: &amp;lt;!DOCTYPE html&amp;gt;&amp;lt;html lang=&amp;quot;en-US&amp;quot;&amp;gt;&amp;lt;head&amp;gt;&amp;lt;title&amp;gt;Just a moment...&amp;lt;/title&amp;gt;&amp;lt;meta http-equiv=&amp;quot;Content-Type&amp;quot; content=&amp;quot;text/html; charset=UTF-8&amp;quot;&amp;gt;&amp;lt;meta http-equiv=&amp;quot;X-UA-Compatible&amp;quot; content=&amp;quot;IE=Edge&amp;quot;&amp;gt;&amp;lt;meta name=&amp;quot;robots&amp;quot; content=&amp;quot;noindex,nofollow&amp;quot;&amp;gt;&amp;lt;meta name=&amp;quot;viewport&amp;quot; content=&amp;quot;width=device-width,initial-scale=1&amp;quot;&amp;gt;&amp;lt;style&amp;gt;*{box-sizing:border-box;margin:0;padding:0}html{line-height:1.15;-webkit-text-size-adjust:100%;color:#313131;font-family:system-ui,-apple-system,BlinkMacSystemFont,&amp;quot;Segoe UI&amp;quot;,Roboto,&amp;quot;Helvetica Neue&amp;quot;,Arial,&amp;quot;Noto Sans&amp;quot;,sans-serif,&amp;quot;Apple Color Emoji&amp;quot;,&amp;quot;Segoe UI Emoji&amp;quot;,&amp;quot;Segoe UI Symbol&amp;quot;,&amp;quot;Noto Color Emoji&amp;quot;}body{display:flex;flex-direction:column;height:100vh;min-height:100vh}.main-content{margin:8rem auto;padding-left:1.5rem;max-width:60rem}@media (width &amp;lt;= 720px){.main-content{margin-top:4rem}}.h2{line-height:2.25rem;font-size:1.5rem;font-weight:500}@media (width &amp;lt;= 720px){.h2{line-height:1.5rem;font-size:1.25rem}}#challenge-error-text{background-image:url(&amp;quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iI0IyMEYwMyIgZD0iTTE2IDNhMTMgMTMgMCAxIDAgMTMgMTNBMTMuMDE1IDEzLjAxNSAwIDAgMCAxNiAzbTAgMjRhMTEgMTEgMCAxIDEgMTEtMTEgMTEuMDEgMTEuMDEgMCAwIDEtMTEgMTEiLz48cGF0aCBmaWxsPSIjQjIwRjAzIiBkPSJNMTcuMDM4IDE4LjYxNUgxNC44N0wxNC41NjMgOS41aDIuNzgzem0tMS4wODQgMS40MjdxLjY2IDAgMS4wNTcuMzg4LjQwNy4zODkuNDA3Ljk5NCAwIC41OTYtLjQwNy45ODQtLjM5Ny4zOS0xLjA1Ny4zODktLjY1IDAtMS4wNTYtLjM4OS0uMzk4LS4zODktLjM5OC0uOTg0IDAtLjU5Ny4zOTgtLjk4NS40MDYtLjM5NyAxLjA1Ni0uMzk3Ii8+PC9zdmc+&amp;quot;);background-repeat:no-repeat;background-size:contain;padding-left:34px}@media (prefers-color-scheme: dark){body{background-color:#222;color:#d9d9d9}}&amp;lt;/style&amp;gt;&amp;lt;meta http-equiv=&amp;quot;refresh&amp;quot; content=&amp;quot;360&amp;quot;&amp;gt;&amp;lt;/head&amp;gt;&amp;lt;body&amp;gt;&amp;lt;div class=&amp;quot;main-wrapper&amp;quot; role=&amp;quot;main&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;main-content&amp;quot;&amp;gt;&amp;lt;noscript&amp;gt;&amp;lt;div class=&amp;quot;h2&amp;quot;&amp;gt;&amp;lt;span id=&amp;quot;challenge-error-text&amp;quot;&amp;gt;Enable JavaScript and cookies to continue&amp;lt;/span&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/noscript&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;script&amp;gt;(function(){window._cf_chl_opt = {cvId: &amp;#x27;3&amp;#x27;,cZone: &amp;#x27;reqres.in&amp;#x27;,cType: &amp;#x27;managed&amp;#x27;,cRay: &amp;#x27;9a7e67279bfc8bbf&amp;#x27;,cH: &amp;#x27;CT_uSvHChz59S9ixJVwg.yBshuU47VkdnEb7S26UwFg-1764716033-1.2.1.1-IBvIz6jnqECDgl71eSHeeJJQ2JRLYwVZnMvI_uKvj8WhWMFH69A_CUl9X48WmUzM&amp;#x27;,cUPMDTk:&amp;quot;\\/api\\/users?page=2&amp;amp;__cf_chl_tk=4GQxYmiaqks_lu6Tncd6kEsMGXK4ieDhPNQ6VIJVEHg-1764716033-1.0.1.1-aNm0lAIr36AmvhlbCml14VOhSXaobVoYmAskodzF7BI&amp;quot;,cFPWv: &amp;#x27;b&amp;#x27;,cITimeS: &amp;#x27;1764716033&amp;#x27;,cTplC:0,cTplV:5,cTplB: &amp;#x27;0&amp;#x27;,fa:&amp;quot;\\/api\\/users?page=2&amp;amp;__cf_chl_f_tk=4GQxYmiaqks_lu6Tncd6kEsMGXK4ieDhPNQ6VIJVEHg-1764716033-1.0.1.1-aNm0lAIr36AmvhlbCml14VOhSXaobVoYmAskodzF7BI&amp;quot;,md: &amp;#x27;MMnVMbjvEfnH19hGncXXqPNPxc05hP1llrt35YMpvQE-1764716033-1.2.1.1-N_.SB_D191phzlgImngcMVS9C22viQInBBHTPY3rNqU2p3k8D7qubP4RVjC3fGwZgTEhSbd33kd_UBiMkxMaz1HuXmQvDqJqE5.q5ZfriFEXIPoazZXVwB3nck8tEo5Xa5liJdS7ObXmSQDTcvYsqOEjzKPZI0k6JEYjL5aR4bd6gmzYVyFmtVvf0pIX01dE2CleAvyLyw5RdJcoj9spFBbFKBzs_C5r.7UorjFRByqX8rln.BNlflkxKWONT_CqLjmMX8_B4oioI6LfbMsyOauG.P3zyOAafuo14Kr59Mdhddn5IkBuotzjxijLIS0c1pEFz8MwUKPNmhN4rGV2kqbzM0b2Fs1GGwvlrXZq4yvzkM_YKkbiMytEyotmvjZLRcv3bbcCyovp14Ugu67vXhe75bQHsSsAYCo7v1oZm__lO4O4TOYwDTHKzn.XFud34rIwYaD4U8ADpr147aBF3.xFpKEqJBuhys9LV4H3k3xn_Jm0UogGBv90mdhhVoCIIj5Q1ldkRH1TX20HeuTlCBskkzcznVVdsRuOsUlS67xNDzlqASkBvjwh5wApv_Bl8t_UXDFfyQmXonGFmzx_Y3KAi8Y5ec344K_8zYlFQy9jQuN7yhQhQ.HSH3xYZFu.pyHlL6odyMknvJA.lB3m.3rA.v0CWW3LDvofx.a.uGqY8sAPdNPQCtcBAkMOrQZjowEhom2Es9yuQ1gnNgbk08Iqlw7GKl72_hCbGKg1.hM40aNnOWkYd8fBiAikb5eQAFTW76SxCHG2rMb6GVIDB52BxPrwbZ2rXg_OJi7ehDSgh7FeptcQR5V.n3b2OviI4hd.BZXAU1W8w07SrVb2nKFk7sRyny2c0N7vaeemR64PQvK3_tv4EkG9GmuetnzBsCSW_gfO_l8x59fSNbzvy4WV5br.0FO7nX8MGQ0JoDv7GWJwV8_q.yKft1HNsRTMsW6zUHFhbftSj4t0Tq.qrw&amp;#x27;,mdrd: &amp;#x27;MCeA5oLzdb4szZBc7DoFeI7ryYS7AdZcrwd7apvT2Uk-1764716033-1.2.1.1-71nKJAy5y5e5w3gGPzDR9bKT1XmrGuW3WX_1UTDCn1hU8KgZ6am_1ZQ.glaNgSCLMMCTky.VmEAGSXfgj2sVOSr62.bTQ9Yi61aedmqfIH9QTcpyWEIhu9JJGAtOsJpWh1xGMF53Ey6.D3iiU36zZDLLT_ePljdpcsxJtlNywpgDIFfR.eR1T9FYkPZSvhN5.2tO5Tlrp9uvjWbsB6T.Egd2Sfka39g3NhKmip2rG8t9Ijp7m2ymYq4ApVHN_wgwdzKKPc1j7elolAMagr4wHgNgoF3AplW9zRJiqmR_NcDpKqWvBDkCTvVnt_l3rx5RvbcLRotLGblUzDO1tul9Xoku.vliUAwPRtBfZyPpaxEddbacDeOnE1paFHoeZT8hC62m.3jxzsn9uxdlI2z_y9K7yMy41K6zz2yAwq_VLLW66FjL1Eac_gJdlaikzTM9h2h0gw6chfPr4iPTpI8m_FVbdygxX_EjYNRjkPVTLyIhz4nv1se5lipBBUbSNysgTzUabjBEL3d.VJ2h4juQIIheRmvwi90lIt3jdDaVWjT2M9SvRehATnK.35.7RFJHBPlUVY4g_X1fuHM9lxoywi88ofFPsjIPwx.648M.F.IyFGv.dfadDaaVZPDBCLzV4SO7H_aB9hUlqFCZ5eJGGK8es5bPxXHnhx0pWk0toNKgGAAR3xHYft9uh447XXf5td6vfNzFJGsbwj8mbt15ixcLhwLRYdiiwfP2icAS_Ja7jaiVxVm4VZaHhUkUHyafAZ5X.yML_fDUsQkY.RdwOX86zM3g_Dp3oBzQF5pFJuWoLxjGFvNXQ0eklG2rp2zzWDGCMeIaqpfYrFS6NqKQ6Zpi_Dj1Q6oJ5cgIB8mlJWi5QX5B54SDFMXiCaI44b5wzcF5yOXZGIL6H3GPF1a52jPIMy1clsLOCDM.yF2LXcwQE2kYvqdLUKYd6AL0Pa0M2wpTIN4h46JjE3qJ58kmW1OE_2cVnT.vXiIYRlWILLOEjaGAyDShwTzpHPOh2V3c4P6vX8YhXxBRuHD05zzpLZUMjUJpaJ_2mA66xgBv8QRmHapIUrty7f2Wd_44aIfCsXqPuk7fABQBEZdJjSgG92I8WkgvPRWBtDHVOgJxSCA_zt7a5ucjA4cGKckJEZxoC4BP4b.38DRoalrsYJ_4SRP1CzhKLv8bVnECmlwYU3O2U7J4VfifTe22Y_pJbu0LzzT8eYc5PHpIVBr1CsRzYNJ2b5O66ELw6.z0rxQRP1MSUxNU.FaUI9M7azxzFoxnQoNbpEL6uNP_1TBzZ6QcoM96biYrlaiRtEatbbZ4zgkzOT2c57vSk4Fapr3i_o1Ck7pG4xyCDJ4Eb5adxixQCYOlN_YmcqTK2QtTrz1KVy7zM9SLolQtMK17BcWd75x280wfhFrdAxDRW.1PJqLxWvTyPNah0HbSHKN06o4kSXQYjPS7ulxSEJS0eWTMmsCHjulQqZk_PcVlAWpNn4weH4l8Fd0hnaHX3WDHH_.4eeX8.PGPcMJUan4jJ5jVACQy.j_4o5INylZ3_WhNxLe.w9s8_jIaFjCjFCUf3aN.6VQez3F2T7BPz_KAHU4EFRejU1tJsc.9vp54cAfwRVWEPdEgb1HiHjSqbac1rl8Jg6WqKdEXo7lyp5D6mhR19g_1tJXIl1DPvE1N28wWEPwzhGRCvFo6O7z6RH0PWpehirQVcdmVbaGFtC4e.ncHazQcyDTj.6HYsITV3gM_te1Qg3SZO9FzyjQka0kGcvLjVojMZbAXuzp3_gLmp3UCzsV2U3AY2jQC0Fv33JaFq726zID0_kcYOUyRsQMPMVA9UfHctZWi8oR1FL53QYwYlKOPDUhK12W.U8Rzm263iZW7_YuMA50VHO1MUHkXBiCpUvi8i7HuST7koYUvUsub2SnlEQSIvU2gGGI609hOrhF6gj_8yxYxTV03H8em7FuPRFEKZRfLX.YRwwyH35IfPiW3KVQSUyVGdAkdjkDQCGCNRRnoNS_fgaRwFbxvNlPXri3ttDYEZ86nTXfmld11W2IxIb7ZIo0iZR96yFb.bFtOpRxAIl6wGAU6yI6nf5VjLFnzIBsT_Jz4gH3Tdo.4NWY9TDw7lFIKzfthSsihZ9GbLQsGXDVCUBE6XLS092mJExFzCQqhOz3vVIiJVevn6gLFyRaoK914CLHyvdRackEBEH2ZtVCLqii7XixY0kStBFPZymjftxyi8adMX5N9TGYqcbQussRfuHMRWx.4mYoFGhN5q_k_JfPsXH3I9db7RKJB0Nm0wuS4JgcA90BTR2cIw8tDrXVxXA7EuZHUglMW5zVod_UhKdPGF8APxWk9BQUzOtLYuN8pci5YqXMkGohJp3GPGny0Rif.N7Afi25EZobK5VB8Inz9Vy.CbcoKAwY&amp;#x27;,};var a = document.createElement(&amp;#x27;script&amp;#x27;);a.src = &amp;#x27;/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=9a7e67279bfc8bbf&amp;#x27;;window._cf_chl_opt.cOgUHash = location.hash === &amp;#x27;&amp;#x27; &amp;amp;&amp;amp; location.href.indexOf(&amp;#x27;#&amp;#x27;) !== -1 ? &amp;#x27;#&amp;#x27; : location.hash;window._cf_chl_opt.cOgUQuery = location.search === &amp;#x27;&amp;#x27; &amp;amp;&amp;amp; location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf(&amp;#x27;?&amp;#x27;) !== -1 ? &amp;#x27;?&amp;#x27; : location.search;if (window.history &amp;amp;&amp;amp; window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,&amp;quot;\\/api\\/users?page=2&amp;amp;__cf_chl_rt_tk=4GQxYmiaqks_lu6Tncd6kEsMGXK4ieDhPNQ6VIJVEHg-1764716033-1.0.1.1-aNm0lAIr36AmvhlbCml14VOhSXaobVoYmAskodzF7BI&amp;quot;+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName(&amp;#x27;head&amp;#x27;)[0].appendChild(a);}());&amp;lt;/script&amp;gt;&amp;lt;/body&amp;gt;&amp;lt;/html&amp;gt;\n&#34;}], &#34;tests/test_api_reqres.py::test_create_user&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Failed&#34;, &#34;testId&#34;: &#34;tests/test_api_reqres.py::test_create_user&#34;, &#34;duration&#34;: &#34;489 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Failed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_api_reqres.py::test_create_user&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;489 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;def test_create_user():\n        payload = {&amp;quot;name&amp;quot;: &amp;quot;qa&amp;quot;, &amp;quot;job&amp;quot;: &amp;quot;tester&amp;quot;}\n        r = requests.post(f&amp;quot;{BASE}/users&amp;quot;, json=payload, headers=HEADERS)\n        print(&amp;quot;POST response:&amp;quot;, r.text)\n&amp;gt;       assert r.status_code == 201\nE       assert 403 == 201\nE        +  where 403 = &amp;lt;Response [403]&amp;gt;.status_code\n\ntests\\test_api_reqres.py:19: AssertionError\n\n----------------------------- Captured stdout call -----------------------------\nPOST response: &amp;lt;!DOCTYPE html&amp;gt;&amp;lt;html lang=&amp;quot;en-US&amp;quot;&amp;gt;&amp;lt;head&amp;gt;&amp;lt;title&amp;gt;Just a moment...&amp;lt;/title&amp;gt;&amp;lt;meta http-equiv=&amp;quot;Content-Type&amp;quot; content=&amp;quot;text/html; charset=UTF-8&amp;quot;&amp;gt;&amp;lt;meta http-equiv=&amp;quot;X-UA-Compatible&amp;quot; content=&amp;quot;IE=Edge&amp;quot;&amp;gt;&amp;lt;meta name=&amp;quot;robots&amp;quot; content=&amp;quot;noindex,nofollow&amp;quot;&amp;gt;&amp;lt;meta name=&amp;quot;viewport&amp;quot; content=&amp;quot;width=device-width,initial-scale=1&amp;quot;&amp;gt;&amp;lt;style&amp;gt;*{box-sizing:border-box;margin:0;padding:0}html{line-height:1.15;-webkit-text-size-adjust:100%;color:#313131;font-family:system-ui,-apple-system,BlinkMacSystemFont,&amp;quot;Segoe UI&amp;quot;,Roboto,&amp;quot;Helvetica Neue&amp;quot;,Arial,&amp;quot;Noto Sans&amp;quot;,sans-serif,&amp;quot;Apple Color Emoji&amp;quot;,&amp;quot;Segoe UI Emoji&amp;quot;,&amp;quot;Segoe UI Symbol&amp;quot;,&amp;quot;Noto Color Emoji&amp;quot;}body{display:flex;flex-direction:column;height:100vh;min-height:100vh}.main-content{margin:8rem auto;padding-left:1.5rem;max-width:60rem}@media (width &amp;lt;= 720px){.main-content{margin-top:4rem}}.h2{line-height:2.25rem;font-size:1.5rem;font-weight:500}@media (width &amp;lt;= 720px){.h2{line-height:1.5rem;font-size:1.25rem}}#challenge-error-text{background-image:url(&amp;quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iI0IyMEYwMyIgZD0iTTE2IDNhMTMgMTMgMCAxIDAgMTMgMTNBMTMuMDE1IDEzLjAxNSAwIDAgMCAxNiAzbTAgMjRhMTEgMTEgMCAxIDEgMTEtMTEgMTEuMDEgMTEuMDEgMCAwIDEtMTEgMTEiLz48cGF0aCBmaWxsPSIjQjIwRjAzIiBkPSJNMTcuMDM4IDE4LjYxNUgxNC44N0wxNC41NjMgOS41aDIuNzgzem0tMS4wODQgMS40MjdxLjY2IDAgMS4wNTcuMzg4LjQwNy4zODkuNDA3Ljk5NCAwIC41OTYtLjQwNy45ODQtLjM5Ny4zOS0xLjA1Ny4zODktLjY1IDAtMS4wNTYtLjM4OS0uMzk4LS4zODktLjM5OC0uOTg0IDAtLjU5Ny4zOTgtLjk4NS40MDYtLjM5NyAxLjA1Ni0uMzk3Ii8+PC9zdmc+&amp;quot;);background-repeat:no-repeat;background-size:contain;padding-left:34px}@media (prefers-color-scheme: dark){body{background-color:#222;color:#d9d9d9}}&amp;lt;/style&amp;gt;&amp;lt;meta http-equiv=&amp;quot;refresh&amp;quot; content=&amp;quot;360&amp;quot;&amp;gt;&amp;lt;/head&amp;gt;&amp;lt;body&amp;gt;&amp;lt;div class=&amp;quot;main-wrapper&amp;quot; role=&amp;quot;main&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;main-content&amp;quot;&amp;gt;&amp;lt;noscript&amp;gt;&amp;lt;div class=&amp;quot;h2&amp;quot;&amp;gt;&amp;lt;span id=&amp;quot;challenge-error-text&amp;quot;&amp;gt;Enable JavaScript and cookies to continue&amp;lt;/span&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/noscript&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;script&amp;gt;(function(){window._cf_chl_opt = {cvId: &amp;#x27;3&amp;#x27;,cZone: &amp;#x27;reqres.in&amp;#x27;,cType: &amp;#x27;managed&amp;#x27;,cRay: &amp;#x27;9a7e672c6c51c706&amp;#x27;,cH: &amp;#x27;izQZ_TBfiKiaFdNrVXLJ4gzZiFqgeRI45PgcQyDo5UY-1764716034-1.2.1.1-qDG.LgC6AzM8z.TZ0B4ExU4daLX.6XpKJaHfIUYtymFf5sj5lTAybW2CZGX1z7bc&amp;#x27;,cUPMDTk:&amp;quot;\\/api\\/users?__cf_chl_tk=MYKK0KsIrCwiNbUq1r6zqHus1vQKmQ5049Wo3HzpkwU-1764716034-1.0.1.1-C6h9HoRBkeNfdFZgjb27eO6JFfOixRNbERtPAZypO2c&amp;quot;,cFPWv: &amp;#x27;b&amp;#x27;,cITimeS: &amp;#x27;1764716034&amp;#x27;,cTplC:0,cTplV:5,cTplB: &amp;#x27;0&amp;#x27;,fa:&amp;quot;\\/api\\/users?__cf_chl_f_tk=MYKK0KsIrCwiNbUq1r6zqHus1vQKmQ5049Wo3HzpkwU-1764716034-1.0.1.1-C6h9HoRBkeNfdFZgjb27eO6JFfOixRNbERtPAZypO2c&amp;quot;,md: &amp;#x27;ZlkbUsI43TGDuYmDz81xesYA3jytg7YBGcPTAb8g8_w-1764716034-1.2.1.1-J2YtvaZstZ36Ea1wziZ8PBdYejL1w6x.juXMF3YTLP77lFjO7LyTb88QDW87qLUyEjoIvY9WVGtaa8SZMX9fSHxfYhJ5jb3dgbK.IyFXEYR0nkYVAGBwxF_MksZf_i96eYhrsZQUZEQVAi4Tr1zv5OTFkCvHjzmr9dyF14JYV9HhjZiU8hGF_WM4s_TJ2.ChpLhAv6sFlWbQ3Zi0s6ainizP9gpOwedctKjeQNfft1uVt4yJRd6qnBFNeahASMX3lxbemW3is71Fvzx0hIaK58hbTwhIObVAK_xdWYEIyVbggWtRnIJnvFr_EZ8wCHUaR6VL.nNpAaO38y4Az7Fn4I9ZaRJAiIA2IVWSX5VPlNF8q7jfphMQTZSwgcK8PYR2Dcpa6lyRv1EZxGbUrGnuZjxH70gyWq12XwWTLnwxmzNCRhnwjNAndlNARIuivZ1FCp4Mb_uwujnC17jXG5.rEpsewOGHxZ1VdqF5lm5EXoL9InBlu6Qvezuc4I588hS_sCmXSpFVhMHj023XrisXFU4adeO4F0bOV_0OFnnNHNGMlqU7AMI1VyvvpUbFb.JxzQ2CfAW06paENkUDe519Zwdse6oJhk2M5yAscxz8aac3eUQ7KTNpG8UV7y.WLWXMKCXvA4lFNlKfzuO7qH07EFBuQ1YNW21jmkhgXLyFXnXl_u66q57lw5XM1wvgogi3HrGwvh12E.YN6Ptui8dOhc09o127DJRI.A8yWEl1976kofwsct3fvqC3uS7sIao5KxYM4GAYMErSWgtnu.FlU09yYfK94UEY1GL2E11shj24LVIjZmvjDd8fjCx.H7iNG1LRDtZvTrkbRbs9N5Kar2TWcPF425rwDAmsvvBHjyQzhmJmd.JGdztuiHjKRXQBFFjQpFj7MoDGzceJ2zRso0M_8HXcwA4Cjc6BA1OlhT_0XmTyYd.2cW2zpknqvLaT&amp;#x27;,mdrd: &amp;#x27;UzoHMxwluNdC01e3cRrc0V0NbKh5YGhdA_2TM8T3Ag4-1764716034-1.2.1.1-Tw6ijlf7ANBM54nzmUri2V2zCsvcxy9COjY0d2dKXdIfbLHKDQdWF7FVpon9OqdMvPPfUYSteNrTrZLrHF3UsXnRexEKYywtyH2L4K.WFO.Bg2Rq5Se1pcNpFWZIhlWTCx4j5jH7hDNGoM0mXnkDmD2pTpVEQzaKwfsVlvtOnyVNHl3DqQHzWXMIOxToljySloDlTXsffLxBpcqTzovK0wNcL_wS8yqiQe.EzraCmK6xbPvisEbucCpWKUlwPoMk7NwOlYdAmS4Popw4S2dn65WLf5K4N6FhalXo8d_ZdzbnyZ4MUooSOnSghku8eTYBTdYpyYHW_VGbC9_4orQ_0_ZetARQI.i2T1510z2dyswmwcy6oZ6vEOcM1ZdeobM71ew8aWxYnBuwHneRFjMX28qQD6MUZ7EMcQJ0gZMAOEJad1ZJaI9cXpGaa3HSgqXek0Y7UMAbDK8w9mmbRYPWKoNwpVTT1BHIkGhlq9_qgFq5ggG45rO52.zib.XIH9N3KBdtr8wivJW1KGgF0W0unhb_EDUB5jvA.17lVa_zv8WsF3jLKTFQCHA8it5c7U0TJdGzn17_paBla74n6w8aDktxbW36pomXI2.Uzje4lfbFQO_soVBGbQ_8bDd69PNJFBKo.RaIvExG1BfdTkH4YzttGutsqXFRA1TAJe3yhcwf89Re5qp9u_kMppPzMDy5A.IL_yAC6lBbJs3lA2FrANkBlX55NFQ6iAXvj2nD72hsyigY4_v0X2pzGB4MH1eVO_fvW7SnvC500468dYBMiigMrjudR._W.1t6Dlpj2dkt0_LiCyljGksO.ln88GYQkSD5C3M4pIJmlelW0627c30X_aKO.y7w7hZxVRviRTOf2RJOZJVB_ZyZh4an0x3TzFiTUpkweoOmOssoHiCKraAoDD9oWp1P3Q_Gq9STS39OvYD8nxuzXiYT40bDvAzmguwwf0nANlNm5gJXaFABGKlM8DrVnag8lj5L1JaIiho3_Sl60l5qWrhUBsmK49lDoiCKM3aU_n4ZNSVoPH1jhBSSVWFGMjp1fnhunNV_bbGMa2g3.EF1p5mQSBR.ntLcnQc2ncCOmrU7LU1FAyPmTw8oeG6bbKh7wyE_ukIftLDZ2RTgXjutIcXED6MOqCM2SQcKgS2dZ7wcIQu6_v_vaJGDialw5TrFC8JXPrNSnjIUdQ1VZZ4cFC9Yi.g4Cr5Khg55KnvWPo.w5rQ7DjpPGdZjhdZcOqQ7nY2uzNQt7GZaBoNdUwyKPtbDCli9Gq2xSPB2nV2xdfJRWBWNFj4psDZKKLi4DftLHuzvHPCkqJ1E5WaPuL6455PZ26K5ImJ1mYP8HKtpuC0Qvpt5VZB04jI27eACB5m7lm4JqnStYu811hfAVcq7ldtuAYL1D1cbVlwPYxXsPnu_rpfuRcxcQrdSFSfOOZGULrtw.2AoL5v4xJBKNOzlDhr1p80c_ckBLwSSz5XvuzCo_AtNTqxnW1hAJX4bZuTr5DHzZ56LejE.JGpRQBNzQm5p3MRZ_ral44QgiUsAW20nox8lLX8kZA3cM8zQY7XJp9fh56K.j7TEUlg9_oKZSiphFRMNtvet1ugE01r_ZncJqi4eVeA17I0lN9rksqYiH1tSIbYNyKIKI_R93gKG0jbgtoI0K0FYPxrvSMg91jK58H1HPw3jcKPNvvfj51jw5IUSeLKyURRz02GI8.dYrMpO1.DU5LZLOskOWA5YSUENb_gyuNov61ax_VSGkqxmvsWimA06iOfwIcvMKX4q7aS.g0ltMpn.c_fYnpf5kEcJNH3reOrQFAVH4GoN.v87I0HIDtXoZIgxcexsjUnaqJOqZmznU1qkWyWNIL6Tu6nYY0FV1t9cjnzcK886F438Qre.telxe_3B7TWHVxUwORvow480ihNGDA4MYtwaG6i_e3WjarJ1Nt2GVxsompKjXxKVNzVcDj_rrDZqfTah9oIa.OtwUUwlSEPK2gTad8BeicOSNhg9evqavUdTU9RUrNRgPK1nuRDnt6nmyUS.GlPXKO7ksCMaJqIhbcXBAjVFXhQiJIhZrF.tu0yFF91mSIYpenbP1InEFSvxzeHyoqpEQMsg_BzsB8dp67A8QP22huRcijdVUKGIkwt53RqBOcGix4AoNNlwSZA0Oi.4J3saIrjqWaCUuxzwnEmt.4DWj686WvNKRqUOQ3C6xTKcYgkl00PrxiXY20x0AKPaZRnCLzYLUUtEaXK4aXtg3Qn.c38SNMhlGJjIvL2r2UsTu1OkplKHsHWI.K9.odsiG2yRdF2Z4zCuYvDMN8TfmqkUzcUp1GcwvtyoG3DbgM6qfn5AOgOpuzPR_0..JqPz9EpMAfWFyQ9Cw6gch4cELQvQM70m9waHz_1OOgdbO_4bHSkMtUQ9drbqwckCQQxOzRU3v9B22Reu&amp;#x27;,};var a = document.createElement(&amp;#x27;script&amp;#x27;);a.src = &amp;#x27;/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=9a7e672c6c51c706&amp;#x27;;window._cf_chl_opt.cOgUHash = location.hash === &amp;#x27;&amp;#x27; &amp;amp;&amp;amp; location.href.indexOf(&amp;#x27;#&amp;#x27;) !== -1 ? &amp;#x27;#&amp;#x27; : location.hash;window._cf_chl_opt.cOgUQuery = location.search === &amp;#x27;&amp;#x27; &amp;amp;&amp;amp; location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf(&amp;#x27;?&amp;#x27;) !== -1 ? &amp;#x27;?&amp;#x27; : location.search;if (window.history &amp;amp;&amp;amp; window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,&amp;quot;\\/api\\/users?__cf_chl_rt_tk=MYKK0KsIrCwiNbUq1r6zqHus1vQKmQ5049Wo3HzpkwU-1764716034-1.0.1.1-C6h9HoRBkeNfdFZgjb27eO6JFfOixRNbERtPAZypO2c&amp;quot;+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName(&amp;#x27;head&amp;#x27;)[0].appendChild(a);}());&amp;lt;/script&amp;gt;&amp;lt;/body&amp;gt;&amp;lt;/html&amp;gt;\n&#34;}], &#34;tests/test_cart.py::test_add_product_to_cart&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_add_product_to_cart&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_add_product_to_cart&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_navigation&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_navigation&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_navigation&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\nPrimer producto: Sauce Labs Backpack - $29.99\n&#34;}], &#34;tests/test_login.py::test_login_success&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_login_success&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_login_success&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>
